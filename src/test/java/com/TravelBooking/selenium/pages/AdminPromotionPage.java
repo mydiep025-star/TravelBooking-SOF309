@@ -3,6 +3,7 @@ package com.TravelBooking.selenium.pages;
 import org.openqa.selenium.Alert;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 
 /**
@@ -35,17 +36,17 @@ public class AdminPromotionPage extends BasePage {
     }
 
     public void createPromotion(String name, String discountPercent, String startDate, String endDate) {
-        click(ADD_PROMOTION_LINK);
+        waitForReloadAfter(() -> click(ADD_PROMOTION_LINK));
         fillAndSubmitModal(name, discountPercent, startDate, endDate);
     }
 
     public void searchByKeyword(String keyword) {
         type(SEARCH_INPUT, keyword);
-        click(SEARCH_BUTTON);
+        waitForReloadAfter(() -> click(SEARCH_BUTTON));
     }
 
     public void resetSearch() {
-        click(RESET_LINK);
+        waitForReloadAfter(() -> click(RESET_LINK));
     }
 
     public boolean containsPromotionRow(String promotionName) {
@@ -60,15 +61,17 @@ public class AdminPromotionPage extends BasePage {
 
     public void updatePromotion(String currentName, String newName, String newDiscount, String startDate, String endDate) {
         By editLink = By.xpath("//table//tbody//tr[td//strong[contains(normalize-space(.), '" + currentName + "')]]//a[@title='Chỉnh sửa']");
-        click(editLink);
+        waitForReloadAfter(() -> click(editLink));
         fillAndSubmitModal(newName, newDiscount, startDate, endDate);
     }
 
     public void deletePromotion(String promotionName) {
         By deleteBtn = By.xpath("//table//tbody//tr[td//strong[contains(normalize-space(.), '" + promotionName + "')]]//button[@title='Xóa']");
-        click(deleteBtn);
-        Alert confirm = wait.until(ExpectedConditions.alertIsPresent());
-        confirm.accept();
+        waitForReloadAfter(() -> {
+            click(deleteBtn);
+            Alert confirm = wait.until(ExpectedConditions.alertIsPresent());
+            confirm.accept();
+        });
     }
 
     public boolean hasSuccessNotice() {
@@ -96,6 +99,13 @@ public class AdminPromotionPage extends BasePage {
         type(MODAL_DISCOUNT_INPUT, discountPercent);
         setDateValue(MODAL_START_DATE, startDate);
         setDateValue(MODAL_END_DATE, endDate);
-        click(MODAL_SUBMIT_BUTTON);
+        waitForReloadAfter(() -> click(MODAL_SUBMIT_BUTTON));
+    }
+
+    private void waitForReloadAfter(Runnable action) {
+        WebElement previousSearchInput = waitVisible(SEARCH_INPUT);
+        action.run();
+        wait.until(ExpectedConditions.stalenessOf(previousSearchInput));
+        waitVisible(SEARCH_INPUT);
     }
 }

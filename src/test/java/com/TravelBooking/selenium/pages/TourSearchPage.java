@@ -71,7 +71,9 @@ public class TourSearchPage extends BasePage {
         return this;    }
 
     public TourSearchPage clearFilters() {
+        WebElement oldHeading = waitVisible(RESULT_HEADING);
         click(CLEAR_FILTER_LINK);
+        wait.until(ExpectedConditions.stalenessOf(oldHeading));
         waitVisible(RESULT_HEADING);
         return this;
     }

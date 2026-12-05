@@ -58,7 +58,11 @@ public abstract class BasePage {
     }
 
     protected String getText(By locator) {
-        return waitVisible(locator).getText().trim();
+        try {
+            return waitVisible(locator).getText().trim();
+        } catch (StaleElementReferenceException e) {
+            return waitVisible(locator).getText().trim();
+        }
     }
 
     protected boolean isPresent(By locator) {
