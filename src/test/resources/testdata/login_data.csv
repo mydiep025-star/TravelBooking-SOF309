@@ -1,0 +1,10 @@
+username,password,expectedOutcome,description
+customer01,Pass1234,SUCCESS,Dang nhap thanh cong voi tai khoan hop le
+wronguser,Pass1234,FAIL,Dang nhap that bai khi sai ten dang nhap
+customer01,WrongPass99,FAIL,Dang nhap that bai khi sai mat khau
+locked_user,Pass1234,FAIL,Dang nhap that bai voi tai khoan khong ton tai hoac bi khoa
+   ,Pass1234,FAIL,Dang nhap that bai khi de trong ten dang nhap
+customer01,   ,FAIL,Dang nhap that bai khi de trong mat khau
+' OR '1'='1,anything,FAIL,Chong SQL Injection khi nhap chuoi tan cong
+admin,WrongAdminPass,FAIL,Dang nhap that bai khi nhap sai mat khau quan tri
+CUSTOMER01,pass1234,FAIL,Phan biet chu hoa thuong mat khau va tai khoan

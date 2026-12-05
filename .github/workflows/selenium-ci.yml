@@ -1,0 +1,98 @@
+name: TravelBooking CI/CD - JUnit, TestNG & Selenium
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+    inputs:
+      test_group:
+        description: "Chọn nhóm test cần chạy (all hoặc smoke)"
+        required: true
+        default: "smoke"
+        type: choice
+        options:
+          - smoke
+          - all
+      browser:
+        description: "Trình duyệt chạy Selenium"
+        required: true
+        default: "chrome"
+        type: choice
+        options:
+          - chrome
+          - firefox
+
+jobs:
+  build-and-test:
+    name: Build WAR & Run JUnit/Selenium (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [ chrome ]
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17 & Cache Maven dependencies
+        uses: actions/setup-java@v4
+        with:
+          java-version: "17"
+          distribution: "temurin"
+          cache: "maven"
+
+      - name: Setup Chrome for Headless Selenium
+        if: matrix.browser == 'chrome'
+        uses: browser-actions/setup-chrome@v1
+
+      - name: Build WAR package (compile check)
+        run: mvn -B package -DskipTests
+
+      - name: Run JUnit 5 & Selenium Tests (All or Smoke group)
+        env:
+          TEST_GROUP: ${{ github.event.inputs.test_group || 'all' }}
+          TARGET_BROWSER: ${{ github.event.inputs.browser || matrix.browser }}
+        run: |
+          if [ "$TEST_GROUP" = "smoke" ]; then
+            echo ">>> Chạy nhóm test SMOKE trên trình duyệt $TARGET_BROWSER (Headless)..."
+            mvn -B test -Dgroups=smoke -Dbrowser=$TARGET_BROWSER -Dheadless=true -DmockServer=true
+          else
+            echo ">>> Chạy TOÀN BỘ JUnit 5 + Selenium Regression trên $TARGET_BROWSER (Headless)..."
+            mvn -B test -Dbrowser=$TARGET_BROWSER -Dheadless=true -DmockServer=true
+          fi
+
+      - name: Generate Native TestNG Suite Report
+        if: always()
+        env:
+          TEST_GROUP: ${{ github.event.inputs.test_group || 'all' }}
+          TARGET_BROWSER: ${{ github.event.inputs.browser || matrix.browser }}
+        run: |
+          if [ "$TEST_GROUP" = "smoke" ]; then
+            mvn -B test -Ptestng-suite -Dgroups=smoke -Dbrowser=$TARGET_BROWSER -Dheadless=true -DmockServer=true
+          else
+            mvn -B test -Ptestng-suite -Dbrowser=$TARGET_BROWSER -Dheadless=true -DmockServer=true
+          fi
+
+      - name: Upload TestNG & Extent Reports to GitHub Artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: travelbooking-test-reports-${{ matrix.browser }}
+          path: |
+            target/surefire-reports/
+            target/extent-reports/
+          retention-days: 14
+
+      - name: Notify CI Result - Success
+        if: success()
+        run: |
+          echo "✅ [CI PASSED] Build WAR, JUnit 5 và Selenium TestNG (Group: ${{ github.event.inputs.test_group || 'all' }}) đã chạy thành công!"
+
+      - name: Notify CI Result - Failure
+        if: failure()
+        run: |
+          echo "❌ [CI FAILED] Có test case bị lỗi! Vui lòng tải TestNG / Extent Report trong mục Artifacts để kiểm tra chi tiết."

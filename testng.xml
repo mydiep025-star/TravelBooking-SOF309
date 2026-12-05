@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="TravelBooking Selenium Suite" parallel="classes" thread-count="2">
+    <listeners>
+        <listener class-name="com.TravelBooking.selenium.listeners.ExtentReportListener"/>
+    </listeners>
+
+    <parameter name="browser" value="chrome"/>
+
+    <test name="SmokeAndRegressionTests">
+        <classes>
+            <class name="com.TravelBooking.selenium.tests.RegisterFlowTest"/>
+            <class name="com.TravelBooking.selenium.tests.LoginFlowTest"/>
+            <class name="com.TravelBooking.selenium.tests.PromotionCrudTest"/>
+            <class name="com.TravelBooking.selenium.tests.TourSearchFlowTest"/>
+        </classes>
+    </test>
+</suite>

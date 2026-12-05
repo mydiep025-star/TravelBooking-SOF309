@@ -1,0 +1,6 @@
+/target/
+/.tools/
+/apache-maven-*-bin.zip
+/.settings/
+/test-output/
+*.log
